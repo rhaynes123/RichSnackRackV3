@@ -1,0 +1,26 @@
+[package]
+name = "snack-rack"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+publish = false
+
+# Laravel and the tests import the application as `app`, so keep this name when renaming the package.
+[lib]
+name = "app"
+
+[dependencies]
+async-graphql = { version = "7.2", default-features = false, features = ["graphiql", "uuid"] }
+laravel-rust = { version = "0.7", features = ["ai", "database-postgres"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+
+# Line tables keep panic locations and make builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

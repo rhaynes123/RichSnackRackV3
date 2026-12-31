@@ -1,0 +1,3 @@
+* text=auto eol=lf
+/public/vendor/** linguist-vendored -diff
+/schema.graphql linguist-generated
