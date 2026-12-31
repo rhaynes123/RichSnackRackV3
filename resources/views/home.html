@@ -1,0 +1,38 @@
+{% extends "layouts.app" %}
+{% from "components.orders" import status_badge %}
+{% from "components.pagination" import pagination %}
+
+{% block content %}
+<h1 class="display-4 text-center mb-4">Welcome</h1>
+
+<h2 class="mb-3">Orders</h2>
+<p><a href="{{ route("orders::create") }}" class="btn btn-primary">+ Create Order</a></p>
+
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-dark">
+        <tr><th>Order</th><th>Customer</th><th>Status</th><th>Items</th></tr>
+    </thead>
+    <tbody>
+    {% for order in orders.data %}
+        <tr>
+            <td><a href="{% if order.status == "pending" %}{{ route("orders::edit", order) }}{% else %}{{ route("orders::show", order) }}{% endif %}">Order</a></td>
+            <td>{{ order.customer.name }}</td>
+            <td>{{ status_badge(order.status) }}</td>
+            <td>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Price</th></tr></thead>
+                    <tbody>
+                    {% for item in order.items %}
+                        <tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>{{ item.price|money }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4" class="text-center text-muted">No orders found</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{{ pagination(orders) }}
+{% endblock %}

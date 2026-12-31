@@ -1,0 +1,11 @@
+{% macro status_badge(status) %}
+{%- set colours = {"pending": "bg-warning text-dark", "submitted": "bg-primary", "completed": "bg-success", "cancelled": "bg-secondary"} -%}
+<span class="badge {{ colours[status] }}">{{ status|title }}</span>
+{% endmacro %}
+
+{% macro tabs(active) %}
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item"><a class="nav-link {% if active == "new" %}active{% endif %}" href="{{ route("orders::create") }}">New Order</a></li>
+    <li class="nav-item"><a class="nav-link {% if active == "mine" %}active{% endif %}" href="{{ route("orders::index") }}">My Orders</a></li>
+</ul>
+{% endmacro %}

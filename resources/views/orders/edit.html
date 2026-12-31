@@ -1,0 +1,70 @@
+{% extends "layouts.app" %}
+{% from "components.orders" import status_badge, tabs %}
+{% block title %}Order{% endblock %}
+
+{% block content %}
+{{ tabs("new") }}
+{# HTMX replaces everything inside #order each time a product is added. #}
+<div id="order">
+{% block order %}
+    {% if summary %}
+        <div class="alert alert-secondary d-flex align-items-center">
+            <div class="flex-grow-1">
+                <strong>Editing Order</strong><br>
+                <small class="text-muted">Order ID: <span class="font-monospace">{{ summary.order.id }}</span></small>
+            </div>
+            {{ status_badge(summary.order.status) }}
+        </div>
+    {% endif %}
+
+    {% set add_url = route("items::store", summary.order) if summary else route("orders::store") %}
+    <form method="post" action="{{ add_url }}" hx-post="{{ add_url }}" hx-target="#order" hx-disabled-elt="find button" class="mb-3">
+        {{ csrf_field() }}
+        <label class="form-label" for="product_id">Add Product</label>
+        <div class="input-group">
+            <select id="product_id" name="product_id" class="form-select" required>
+                <option value="">-- Select a product --</option>
+                {% for product in products %}
+                    <option value="{{ product.id }}" {% if product.id == selected %}selected{% endif %}>{{ product.name }} — {{ product.price|money }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline-primary">Add</button>
+        </div>
+    </form>
+
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+            <tr><th>Product</th><th class="text-end">Price</th><th class="text-center">Qty</th><th class="text-end">Total</th></tr>
+        </thead>
+        <tbody>
+        {% for line in (summary.lines if summary else []) %}
+            <tr>
+                <td>{{ line.item.product_name }}</td>
+                <td class="text-end">{{ line.item.price|money }}</td>
+                <td class="text-center">{{ line.item.quantity }}</td>
+                <td class="text-end">{{ line.total|money }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-center text-muted">No products yet</td></tr>
+        {% endfor %}
+        </tbody>
+        {% if summary %}
+        <tfoot><tr class="fw-bold"><td colspan="3" class="text-end">Order Total</td><td class="text-end">{{ summary.total|money }}</td></tr></tfoot>
+        {% endif %}
+    </table>
+
+    {% if summary %}
+        <div class="d-flex gap-2">
+            <form method="post" action="{{ route("submissions::store", summary.order) }}">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-success">Submit Order</button>
+            </form>
+            <form method="post" action="{{ route("cancellations::store", summary.order) }}">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-outline-danger">Cancel Order</button>
+            </form>
+        </div>
+    {% endif %}
+{% endblock %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "layouts.app" %}
+{% from "components.forms" import input %}
+{% block title %}Your details{% endblock %}
+
+{% block content %}
+<h1>Who is this order for?</h1>
+<p>
+    <a href="{{ route("sessions::create") }}">Log in</a> or <a href="{{ route("registrations::create") }}">register</a>,
+    and you come back to this order.
+</p>
+<h2 class="h4">Or continue as a guest</h2>
+<div class="row">
+    <div class="col-md-5">
+        <form method="post" action="{{ route("customers::store", order) }}">
+            {{ csrf_field() }}
+            {{ input("name", "Name", value=old("name", ""), autocomplete="name") }}
+            {{ input("email", "Email", type="email", value=old("email", ""), autocomplete="email") }}
+            {{ input("phone_number", "Phone Number", type="tel", value=old("phone_number", ""), autocomplete="tel") }}
+            <button type="submit" class="btn btn-primary">Submit Order</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

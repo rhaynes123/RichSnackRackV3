@@ -1,0 +1,37 @@
+{% extends "layouts.app" %}
+{% from "components.pagination" import pagination %}
+{% block title %}Search logs{% endblock %}
+
+{% block content %}
+<h1 class="h2">Search Logs</h1>
+<form method="get" action="{{ route("search_logs::index") }}" class="d-flex gap-3 align-items-center mb-3">
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="zero_results" name="zero_results" value="1" {% if filters.zero_results %}checked{% endif %}>
+        <label class="form-check-label" for="zero_results">Zero-result searches only</label>
+    </div>
+    <button class="btn btn-sm btn-primary" type="submit">Filter</button>
+</form>
+<p class="text-muted">{{ logs.total }} result(s), page {{ logs.current_page }} of {{ logs.last_page }}</p>
+
+<table class="table table-sm table-hover">
+    <thead><tr><th>Term</th><th>Type</th><th>LIKE hits</th><th>Semantic hits</th><th>Top distance</th><th>User</th><th>Searched at (UTC)</th></tr></thead>
+    <tbody>
+    {% for log in logs.data %}
+        <tr class="{% if log.like_count == 0 and log.semantic_count == 0 %}table-warning{% endif %}">
+            <td>{{ log.term }}</td>
+            <td>
+                {% if log.kind == "like" %}<span class="badge bg-success">LIKE</span>
+                {% elif log.kind == "semantic" %}<span class="badge bg-primary">Semantic</span>
+                {% else %}<span class="badge bg-danger">Unavailable</span>{% endif %}
+            </td>
+            <td>{{ log.like_count }}</td>
+            <td>{{ log.semantic_count }}</td>
+            <td>{% if log.top_distance is none %}-{% else %}{{ log.top_distance|round(4) }}{% endif %}</td>
+            <td>{% if log.user_id %}Registered{% else %}Guest{% endif %}</td>
+            <td>{{ log.created_at|date("%Y-%m-%d %H:%M:%S") }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{{ pagination(logs) }}
+{% endblock %}

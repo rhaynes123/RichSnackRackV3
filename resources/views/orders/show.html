@@ -1,0 +1,22 @@
+{% extends "layouts.app" %}
+{% from "components.orders" import status_badge %}
+{% block title %}Order {{ order.status }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm text-center">
+            <div class="card-body p-5">
+                <h1 class="h2 mb-3">Order {{ order.status|title }}</h1>
+                {% if order.status == "submitted" %}
+                    <p class="text-muted">Your order has been submitted and is now being processed.</p>
+                {% endif %}
+                <p class="mb-1 fw-semibold">Order ID</p>
+                <p class="font-monospace text-secondary">{{ order.id }}</p>
+                <p>{{ status_badge(order.status) }}</p>
+                <a href="{{ route("home::index") }}" class="btn btn-outline-primary btn-lg">Back to Orders</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

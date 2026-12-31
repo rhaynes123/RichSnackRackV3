@@ -1,0 +1,24 @@
+{% extends "layouts.app" %}
+{% from "components.forms" import input %}
+{% block title %}Leave a review{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <h1 class="h2">Review {{ product.name }}</h1>
+        <form method="post" action="{{ route("reviews::store") }}">
+            {{ csrf_field() }}
+            <input type="hidden" name="product_id" value="{{ product.id }}">
+            {% if error("product_id") %}<div class="alert alert-danger" role="alert">{{ error("product_id") }}</div>{% endif %}
+            {{ input("title", "Title", value=old("title", "")) }}
+            <div class="form-floating mb-3">
+                <textarea id="comment" name="comment" class="form-control {% if error("comment") %}is-invalid{% endif %}"
+                          placeholder="Comment" maxlength="1000" style="height: 8rem" required>{{ old("comment", "") }}</textarea>
+                <label for="comment">Comment</label>
+                {% if error("comment") %}<div class="invalid-feedback">{{ error("comment") }}</div>{% endif %}
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Submit</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

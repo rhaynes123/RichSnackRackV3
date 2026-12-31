@@ -1,0 +1,11 @@
+{% extends "layouts.app" %}
+{% block title %}Backfill embeddings{% endblock %}
+
+{% block content %}
+<h1 class="h2">Backfill Product Embeddings</h1>
+<p>Products without an embedding: <strong>{{ missing }}</strong></p>
+<form method="post" action="{{ route("admin::embeddings::store") }}">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-warning">Generate Missing Embeddings</button>
+</form>
+{% endblock %}

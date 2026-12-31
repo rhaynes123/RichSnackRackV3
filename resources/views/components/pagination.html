@@ -1,0 +1,17 @@
+{% macro pagination(page) %}
+{% if page.last_page > 1 %}
+<nav aria-label="Pages">
+    <ul class="pagination">
+        {% for link in page.links %}
+            <li class="page-item {% if link.active %}active{% endif %} {% if not link.url %}disabled{% endif %}">
+                {% if link.url %}
+                    <a class="page-link" href="{{ link.url }}" {% if link.active %}aria-current="page"{% endif %}>{{ link.label|safe }}</a>
+                {% else %}
+                    <span class="page-link">{{ link.label|safe }}</span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endmacro %}

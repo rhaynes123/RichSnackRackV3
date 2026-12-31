@@ -1,0 +1,20 @@
+{% extends "layouts.app" %}
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+<h1 class="h2">Admin</h1>
+<div class="list-group mt-3">
+    <a href="{{ route("admin::embeddings::index") }}" class="list-group-item list-group-item-action">
+        <strong>Backfill Embeddings</strong>
+        <p class="mb-0 text-muted small">Generate missing product description embeddings with Ollama.</p>
+    </a>
+    <a href="{{ route("search_logs::index") }}" class="list-group-item list-group-item-action">
+        <strong>Search Logs</strong>
+        <p class="mb-0 text-muted small">Audit searches, result counts and cosine distances.</p>
+    </a>
+    <a href="{{ route("sales::index") }}" class="list-group-item list-group-item-action">
+        <strong>Product Sales</strong>
+        <p class="mb-0 text-muted small">Review product sales.</p>
+    </a>
+</div>
+{% endblock %}

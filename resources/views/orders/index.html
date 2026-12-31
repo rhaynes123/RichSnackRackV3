@@ -1,0 +1,43 @@
+{% extends "layouts.app" %}
+{% from "components.orders" import status_badge, tabs %}
+{% block title %}My Order History{% endblock %}
+
+{% block content %}
+{{ tabs("mine") }}
+{% for summary in orders %}
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div><span class="fw-semibold">Order</span> <span class="font-monospace text-secondary small">{{ summary.order.id }}</span></div>
+            <div class="d-flex gap-3 align-items-center">
+                <span class="text-muted small">{{ summary.order.created_at|date("%d %b %Y %H:%M") }} UTC</span>
+                {{ status_badge(summary.order.status) }}
+                <span class="fw-semibold">{{ summary.total|money }}</span>
+            </div>
+        </div>
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>Product</th><th class="text-end">Price</th><th class="text-end">Qty</th><th class="text-end">Subtotal</th><th>Review</th></tr>
+            </thead>
+            <tbody>
+            {% for line in summary.lines %}
+                <tr>
+                    <td>{{ line.item.product_name }}</td>
+                    <td class="text-end">{{ line.item.price|money }}</td>
+                    <td class="text-end">{{ line.item.quantity }}</td>
+                    <td class="text-end">{{ line.total|money }}</td>
+                    <td>
+                        {% if line.reviews %}
+                            <span class="text-success fw-semibold" title="{{ line.reviews[0].comment }}">✓ {{ line.reviews[0].title }}</span>
+                        {% else %}
+                            <a href="{{ route("reviews::create", product=line.item.product_id) }}" class="btn btn-sm btn-outline-secondary">Write a review</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">You have no orders yet.</div>
+{% endfor %}
+{% endblock %}

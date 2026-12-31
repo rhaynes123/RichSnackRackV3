@@ -1,0 +1,10 @@
+{% macro input(name, label, type="text", value="", autocomplete="off") %}
+<div class="form-floating mb-3">
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" autocomplete="{{ autocomplete }}"
+           placeholder="{{ label }}" required
+           class="form-control {% if error(name) %}is-invalid{% endif %}"
+           {% if error(name) %}aria-describedby="{{ name }}-error"{% endif %}>
+    <label for="{{ name }}">{{ label }}</label>
+    {% if error(name) %}<div id="{{ name }}-error" class="invalid-feedback">{{ error(name) }}</div>{% endif %}
+</div>
+{% endmacro %}

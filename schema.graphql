@@ -1,0 +1,324 @@
+input AddItemToOrderInput {
+	orderId: UUID
+	productId: UUID!
+}
+
+type AddItemToOrderPayload {
+	orderId: UUID!
+	items: [OrderItem!]!
+}
+
+input CancelOrderInput {
+	orderId: UUID!
+}
+
+union CancelOrderPayload = OrderCancelled | OrderNotFound | InvalidOrderStatus | OrderCancelFailed
+
+input CreateReviewInput {
+	productId: UUID!
+	title: String!
+	comment: String!
+}
+
+union CreateReviewPayload = ReviewCreated | ReviewProductNotFound | ReviewSaveFailed
+
+type Customer {
+	id: UUID!
+	name: String!
+	email: String
+	phoneNumber: String
+}
+
+scalar DateTime
+
+scalar Decimal
+
+type InvalidOrderStatus {
+	message: String!
+}
+
+type Me {
+	userId: String!
+	displayName: String!
+}
+
+type Mutation {
+	"""
+	Add one of a product to an order. Leave out `orderId` to start an order.
+	"""
+	addItemToOrder(input: AddItemToOrderInput!): AddItemToOrderPayload!
+	submitOrder(input: SubmitOrderInput!): SubmitOrderPayload!
+	cancelOrder(input: CancelOrderInput!): CancelOrderPayload!
+	createReview(input: CreateReviewInput!): CreateReviewPayload!
+}
+
+type NeedsCustomerInfo {
+	orderId: UUID!
+}
+
+type Order {
+	id: UUID!
+	status: OrderStatus!
+	createdAt: DateTime!
+	customer: Customer!
+	orderItems: [OrderItem!]!
+}
+
+type OrderCancelFailed {
+	reason: String!
+}
+
+type OrderCancelled {
+	orderId: UUID!
+}
+
+"""
+One line of a past order, with the review the user wrote for its product.
+"""
+type OrderHistoryRow {
+	orderId: UUID!
+	orderCreatedAt: DateTime!
+	orderStatus: OrderStatus!
+	productId: UUID!
+	productName: String!
+	price: Decimal!
+	quantity: Int!
+	reviewId: UUID
+	reviewTitle: String
+	reviewComment: String
+}
+
+type OrderItem {
+	productId: UUID!
+	productName: String!
+	price: Decimal!
+	quantity: Int!
+}
+
+type OrderNotFound {
+	message: String!
+}
+
+enum OrderStatus {
+	PENDING
+	SUBMITTED
+	COMPLETED
+	CANCELLED
+}
+
+type OrderSubmitFailed {
+	reason: String!
+}
+
+type OrderSubmitted {
+	orderId: UUID!
+}
+
+"""
+Information about pagination in a connection
+"""
+type PageInfo {
+	"""
+	When paginating backwards, are there more items?
+	"""
+	hasPreviousPage: Boolean!
+	"""
+	When paginating forwards, are there more items?
+	"""
+	hasNextPage: Boolean!
+	"""
+	When paginating backwards, the cursor to continue.
+	"""
+	startCursor: String
+	"""
+	When paginating forwards, the cursor to continue.
+	"""
+	endCursor: String
+}
+
+input PriceFilter {
+	gte: Decimal
+	lte: Decimal
+}
+
+type Product {
+	id: UUID!
+	name: String!
+	description: String
+	price: Decimal!
+	imageUrl: String
+	isActive: Boolean!
+}
+
+type ProductConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [ProductEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Product!]!
+}
+
+"""
+An edge in a connection.
+"""
+type ProductEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Product!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+input ProductFilter {
+	name: TextFilter
+	price: PriceFilter
+}
+
+input ProductSort @oneOf {
+	name: SortDirection
+	price: SortDirection
+}
+
+type ProductsFound {
+	products: [Product!]!
+}
+
+type Query {
+	hello: String!
+	"""
+	Active products, ordered by name unless `order` says otherwise.
+	"""
+	products(first: Int, after: String, where: ProductFilter, order: ProductSort): ProductConnection!
+	productById(id: UUID!): Product
+	"""
+	Reviews of a product, newest first.
+	"""
+	reviewsForProduct(productId: UUID!, first: Int, after: String): ReviewConnection!
+	me: Me!
+	"""
+	One of the logged-in user's orders. Someone else's order is null.
+	"""
+	order(id: UUID!): Order
+	"""
+	Every line of the logged-in user's submitted and completed orders, newest order first.
+	"""
+	myOrderHistory: [OrderHistoryRow!]!
+	"""
+	Search by text, then by meaning.
+	"""
+	searchProducts(term: String!): SemanticSearchPayload!
+}
+
+type Review {
+	id: UUID!
+	title: String!
+	comment: String!
+	product: Product!
+	authorDisplayName: String!
+}
+
+type ReviewConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [ReviewEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Review!]!
+}
+
+type ReviewCreated {
+	reviewId: UUID!
+}
+
+"""
+An edge in a connection.
+"""
+type ReviewEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Review!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+type ReviewProductNotFound {
+	message: String!
+}
+
+type ReviewSaveFailed {
+	reason: String!
+}
+
+union SemanticSearchPayload = ProductsFound | SemanticUnavailable
+
+type SemanticUnavailable {
+	reason: String!
+}
+
+enum SortDirection {
+	ASC
+	DESC
+}
+
+input SubmitOrderInput {
+	orderId: UUID!
+}
+
+union SubmitOrderPayload = OrderSubmitted | NeedsCustomerInfo | OrderNotFound | InvalidOrderStatus | OrderSubmitFailed
+
+input TextFilter {
+	eq: String
+	contains: String
+}
+
+"""
+A UUID is a unique 128-bit number, stored as 16 octets. UUIDs are parsed as
+Strings within GraphQL. UUIDs are used to assign unique identifiers to
+entities without requiring a central allocating authority.
+
+# References
+
+* [Wikipedia: Universally Unique Identifier](http://en.wikipedia.org/wiki/Universally_unique_identifier)
+* [RFC4122: A Universally Unique Identifier (UUID) URN Namespace](http://tools.ietf.org/html/rfc4122)
+"""
+scalar UUID
+
+"""
+Directs the executor to include this field or fragment only when the `if` argument is true.
+"""
+directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+"""
+Indicates that an Input Object is a OneOf Input Object (and thus requires exactly one of its field be provided)
+"""
+directive @oneOf on INPUT_OBJECT
+"""
+Directs the executor to skip this field or fragment when the `if` argument is true.
+"""
+directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+"""
+Provides a scalar specification URL for specifying the behavior of custom scalar types.
+"""
+directive @specifiedBy(url: String!) on SCALAR
+schema {
+	query: Query
+	mutation: Mutation
+}

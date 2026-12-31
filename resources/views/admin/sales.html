@@ -1,0 +1,46 @@
+{% extends "layouts.app" %}
+{% from "components.orders" import status_badge %}
+{% from "components.pagination" import pagination %}
+{% block title %}Sales{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-4">Sales</h1>
+{% for summary in orders %}
+    {% set customer = summary.order.customer %}
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div><strong>{{ customer.name }}</strong>{% if customer.email %} <span class="text-muted">({{ customer.email }})</span>{% endif %}</div>
+            <div class="d-flex gap-3 align-items-center">
+                {{ status_badge(summary.order.status) }}
+                <small class="text-muted">{{ summary.order.created_at|date("%d %b %Y %H:%M") }} UTC</small>
+            </div>
+        </div>
+        <div class="card-body">
+            <h2 class="h6">Items</h2>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light"><tr><th>Product</th><th class="text-end">Price</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead>
+                <tbody>
+                {% for line in summary.lines %}
+                    <tr>
+                        <td>{{ line.item.product_name }}</td>
+                        <td class="text-end">{{ line.item.price|money }}</td>
+                        <td class="text-end">{{ line.item.quantity }}</td>
+                        <td class="text-end">{{ line.total|money }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+                <tfoot><tr class="fw-bold"><td colspan="3" class="text-end">Order Total</td><td class="text-end">{{ summary.total|money }}</td></tr></tfoot>
+            </table>
+            <h2 class="h6">Reviews</h2>
+            <ul class="mb-0">
+            {% for line in summary.lines %}{% for review in line.reviews %}
+                <li><strong>{{ line.item.product_name }}</strong>: {{ review.title }}, {{ review.comment }} <span class="text-muted">({{ review.user.email }})</span></li>
+            {% endfor %}{% endfor %}
+            </ul>
+        </div>
+    </div>
+{% else %}
+    <p class="text-muted">No orders found.</p>
+{% endfor %}
+{{ pagination(page) }}
+{% endblock %}
