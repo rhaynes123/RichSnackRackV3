@@ -140,26 +140,31 @@ async fn add_product(order: &mut Order, product_id: Uuid) -> laravel::Result<()>
         .first()
         .await?
         .ok_or(OrderError::ProductUnavailable)?;
-    let added = OrderEvent::ItemAdded {
-        product_id: product.id,
-        product_name: product.name.clone(),
-        price: product.price.clone(),
-        quantity: 1,
-    };
-    record(order, added).await?;
-
     let item = OrderItem::query()
         .filter(OrderItem::order_id.eq(order.id) & OrderItem::product_id.eq(product.id))
         .first()
         .await?;
+    // A line keeps its first name and price, so the history must record those and not the product's...
+    let (product_name, price) = match &item {
+        Some(item) => (item.product_name.clone(), item.price.clone()),
+        None => (product.name, product.price),
+    };
+    let added = OrderEvent::ItemAdded {
+        product_id: product.id,
+        product_name: product_name.clone(),
+        price: price.clone(),
+        quantity: 1,
+    };
+    record(order, added).await?;
+
     match item {
         Some(mut item) => update!(item { quantity += 1 }).await?,
         None => {
             create!(OrderItem {
                 order_id: order.id,
                 product_id: product.id,
-                product_name: product.name,
-                price: product.price,
+                product_name,
+                price,
                 quantity: 1,
             })
             .await?;

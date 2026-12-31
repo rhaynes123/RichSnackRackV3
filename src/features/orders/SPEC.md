@@ -19,7 +19,7 @@ Build an order, submit it or cancel it, and look back at past orders.
 2. `?product={id}` selects that product.
 3. The first product creates a customer called "Guest", a pending order and one item.
 4. Adding a product that is already in the order raises its quantity by 1.
-5. An item keeps the product's name and price from when it was added.
+5. An item keeps the product's name and price from when it was first added. Adding more of it records that same name and price in the history.
 6. An unknown or inactive product returns 404 and stores nothing.
 7. An HTMX request gets the order markup only. Any other request is redirected to the order.
 

@@ -2,8 +2,10 @@ mod support;
 
 use app::features::orders;
 use app::features::orders::commands;
-use app::models::{Customer, CustomerKind, Order, OrderStatus, Product, Review, User};
-use laravel::model::create;
+use app::features::orders::events::OrderEvent;
+use app::models::{Customer, CustomerKind, Order, OrderEntry, OrderItem, OrderStatus, Product, Review, User};
+use laravel::model::{create, update};
+use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
 use support::{event_types, latest_order, lines, product};
 
@@ -59,6 +61,44 @@ async fn adding_the_same_product_again_raises_its_quantity(app: Application) -> 
         .await
         .assert_ok()
         .assert_see("$4.75");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn history_records_the_price_the_order_charges(app: Application) -> laravel::Result<()> {
+    let mut snickers = product("Snickers").await?;
+    let order = commands::start(snickers.id).await?;
+    update!(snickers {
+        name: "Snickers XL",
+        price: Decimal::from(9),
+    })
+    .await?;
+
+    app.post(format!("/orders/{}/items", order.id))
+        .form([("product_id", snickers.id)])
+        .await
+        .assert_redirect();
+
+    let entry = OrderEntry::query()
+        .filter(OrderEntry::order_id.eq(order.id))
+        .order_by(OrderEntry::version.desc())
+        .first_or_fail()
+        .await?;
+    let item = OrderItem::query()
+        .filter(OrderItem::order_id.eq(order.id))
+        .sole()
+        .await?;
+    assert_eq!((item.product_name.as_str(), item.quantity), ("Snickers", 2));
+    assert_eq!(
+        *entry.event,
+        OrderEvent::ItemAdded {
+            product_id: snickers.id,
+            product_name: item.product_name,
+            price: item.price,
+            quantity: 1,
+        }
+    );
 
     Ok(())
 }

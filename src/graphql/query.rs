@@ -12,6 +12,9 @@ use crate::models::{Customer, Order, Product, Review};
 
 const DEFAULT_PAGE: usize = 10;
 const MAX_PAGE: usize = 50;
+/// What a search adds to a query's complexity. Each one can call Ollama and writes a log row, so a
+/// request has room for only 4.
+const SEARCH_COST: usize = 110;
 
 pub struct Query;
 
@@ -95,6 +98,7 @@ impl Query {
     }
 
     /// Search by text, then by meaning.
+    #[graphql(complexity = "SEARCH_COST + child_complexity")]
     async fn search_products(&self, ctx: &Context<'_>, term: String) -> async_graphql::Result<SemanticSearchPayload> {
         let outcome = search::products(&term, viewer(ctx)).await.map_err(internal)?;
 

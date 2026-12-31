@@ -1,14 +1,12 @@
 use async_graphql::{Context, Error, ErrorExtensions, InputObject, Object, SimpleObject, Union};
-use laravel::model::create;
 use laravel::str::Uuid;
 
 use super::types::OrderItemNode;
 use super::{internal, signed_in};
 use crate::features::orders::commands::{self, Submission};
 use crate::features::orders::events::{CancelReason, OrderError};
-use crate::models::{OrderItem, Product, Review};
-
-const MAX_REVIEW_TEXT: usize = 1000;
+use crate::features::reviews::{self, NewReview, ReviewError};
+use crate::models::OrderItem;
 
 pub struct Mutation;
 
@@ -86,33 +84,28 @@ impl Mutation {
         input: CreateReviewInput,
     ) -> async_graphql::Result<CreateReviewPayload> {
         let user = signed_in(ctx)?;
-        for (field, text) in [("title", &input.title), ("comment", &input.comment)] {
-            if text.trim().is_empty() || text.chars().count() > MAX_REVIEW_TEXT {
-                let reason = format!("The {field} must have between 1 and {MAX_REVIEW_TEXT} characters.");
-                return Ok(ReviewSaveFailed { reason }.into());
-            }
-        }
-        if Product::find(input.product_id).await.map_err(internal)?.is_none() {
-            return Ok(ReviewProductNotFound {
-                message: "Product not found.".to_owned(),
-            }
-            .into());
-        }
-
-        let saved = create!(Review {
-            user: user,
+        let review = NewReview {
             product_id: input.product_id,
             title: input.title,
             comment: input.comment,
-        })
-        .await;
+        };
 
-        Ok(match saved {
+        Ok(match reviews::write(user, review).await {
             Ok(review) => ReviewCreated { review_id: review.id }.into(),
-            Err(error) => ReviewSaveFailed {
-                reason: internal(error).message,
-            }
-            .into(),
+            Err(error) => match error.downcast_ref::<ReviewError>() {
+                Some(refusal @ ReviewError::ProductNotFound) => ReviewProductNotFound {
+                    message: refusal.to_string(),
+                }
+                .into(),
+                Some(refusal) => ReviewSaveFailed {
+                    reason: refusal.to_string(),
+                }
+                .into(),
+                None => ReviewSaveFailed {
+                    reason: internal(error).message,
+                }
+                .into(),
+            },
         })
     }
 }

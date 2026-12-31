@@ -2,7 +2,7 @@ mod support;
 
 use app::features::orders::commands;
 use app::graphql;
-use app::models::{Order, OrderStatus, Product, Review, User};
+use app::models::{Order, OrderStatus, Product, Review, SearchLog, User};
 use laravel::http::client;
 use laravel::model::create;
 use laravel::testing::prelude::*;
@@ -240,6 +240,30 @@ async fn a_review_shows_a_display_name_and_never_an_email(app: Application) -> l
 }
 
 #[laravel::test]
+async fn review_text_is_trimmed_before_it_is_checked_and_saved(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let orange = product("Orange").await?.id;
+    let longest = "x".repeat(1000);
+
+    for (title, outcome) in [
+        (format!("  {longest}  "), "ReviewCreated"),
+        (format!("{longest}x"), "ReviewSaveFailed"),
+        ("   ".to_owned(), "ReviewSaveFailed"),
+    ] {
+        let query = format!(
+            r#"mutation {{ createReview(input: {{ productId: "{orange}", title: "{title}", comment: " Yes " }}) {{ __typename }} }}"#
+        );
+        let response = run(&app, Some(&user), &query).await;
+        assert_eq!(response["data"]["createReview"]["__typename"], outcome);
+    }
+
+    let review = Review::query().sole().await?;
+    assert_eq!((review.title, review.comment.as_str()), (longest, "Yes"));
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_search_outage_is_its_own_type(app: Application) {
     let _outage = client::fake().with("*", client::failed_connection());
 
@@ -274,6 +298,26 @@ async fn an_expensive_query_is_refused(app: Application) {
     let response = run(&app, None, &format!("{{ {query} }}")).await;
 
     assert!(response["errors"][0]["message"].as_str().unwrap().contains("complex"));
+}
+
+#[laravel::test]
+async fn one_request_runs_at_most_four_searches(app: Application) -> laravel::Result<()> {
+    let searches = |count: usize| -> String {
+        let fields: String = (0..count)
+            .map(|n| format!(r#"a{n}: searchProducts(term: "orange") {{ __typename }} "#))
+            .collect();
+        format!("{{ {fields} }}")
+    };
+
+    let refused = run(&app, None, &searches(5)).await;
+    assert!(refused["errors"][0]["message"].as_str().unwrap().contains("complex"));
+    assert_eq!(SearchLog::query().count().await?, 0);
+
+    let allowed = run(&app, None, &searches(4)).await;
+    assert_eq!(allowed["errors"], Value::Null);
+    assert_eq!(SearchLog::query().count().await?, 4);
+
+    Ok(())
 }
 
 #[laravel::test]

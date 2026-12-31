@@ -1,4 +1,5 @@
 use laravel::auth::Auth;
+use laravel::errors::Status;
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::str::Uuid;
@@ -6,6 +7,10 @@ use laravel::view::View;
 use serde::Serialize;
 
 use crate::models::{Product, Review, User};
+
+/// The most characters a title or a comment may have. `NewReview` repeats the number, because
+/// `validate` takes only literals.
+const MAX_TEXT: usize = 1000;
 
 #[laravel::query]
 #[derive(Serialize)]
@@ -85,17 +90,49 @@ pub struct NewReview {
     pub comment: String,
 }
 
+/// Why a review can't be saved.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error, Status)]
+pub enum ReviewError {
+    #[error("Product not found.")]
+    #[status(404)]
+    ProductNotFound,
+    #[error("The {0} must have between 1 and {MAX_TEXT} characters.")]
+    #[status(422)]
+    InvalidText(&'static str),
+}
+
+/// Save a review. The web form and the GraphQL API both call this. The form's own rules only put an
+/// error next to each field.
+pub async fn write(user: &User, review: NewReview) -> laravel::Result<Review> {
+    let title = checked("title", &review.title)?;
+    let comment = checked("comment", &review.comment)?;
+    let product = Product::find(review.product_id)
+        .await?
+        .ok_or(ReviewError::ProductNotFound)?;
+
+    create!(Review {
+        user: user,
+        product_id: product.id,
+        title: title,
+        comment: comment,
+    })
+    .await
+}
+
+fn checked<'a>(field: &'static str, text: &'a str) -> Result<&'a str, ReviewError> {
+    let text = text.trim();
+    if text.is_empty() || text.chars().count() > MAX_TEXT {
+        return Err(ReviewError::InvalidText(field));
+    }
+
+    Ok(text)
+}
+
 pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(form): Valid<NewReview>,
 ) -> laravel::Result<Redirect> {
-    create!(Review {
-        user: &user,
-        product_id: form.product_id,
-        title: form.title,
-        comment: form.comment,
-    })
-    .await?;
+    write(&user, form).await?;
 
     Ok(redirect!(index).with("status", "Thanks for your review."))
 }

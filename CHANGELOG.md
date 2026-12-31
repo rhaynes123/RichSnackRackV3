@@ -12,3 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - See "What works differently from V2" in `README.md`.
+- A GraphQL request can run at most 4 product searches.
+
+### Fixed
+
+- Adding more of a product after its price changed recorded the new price in the order's history, while the order charged the old one.
+- GraphQL saved reviews without removing the spaces around the title and comment. It now shares the website's rules.

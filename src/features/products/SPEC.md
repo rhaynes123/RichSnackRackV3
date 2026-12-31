@@ -10,3 +10,4 @@
 6. Inactive products never appear.
 7. Every search that isn't blank adds one row to `search_logs`, with its kind, counts, best distance and user.
 8. A failure to log is reported and doesn't change the page.
+9. A GraphQL request can run at most 4 searches.
