@@ -19,6 +19,7 @@ pub struct Product {
     pub updated_at: Timestamp,
 }
 
+/// Makes sample products for tests and seeders. The app itself never uses it.
 #[factory(Product)]
 pub struct ProductFactory;
 

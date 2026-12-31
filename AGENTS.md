@@ -39,6 +39,7 @@ Run format, lint and tests after every change.
 - Don't put a user's email on a public page. Use `User::display_name`.
 - Return early. Write a comment only for a reason that the code can't show.
 - Test through HTTP and check stored state. Don't mock the database. Fake Ollama with `support::embed_as`.
+- Use model factories, such as `Product::factory()`, only in tests and seeders. They save made-up rows.
 - Update `SPEC.md` when behavior changes, and add a line to `CHANGELOG.md`.
 
 ## Traps

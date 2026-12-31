@@ -24,6 +24,7 @@ impl User {
     }
 }
 
+/// Makes sample users for tests and seeders. The app itself never uses it.
 #[factory(User)]
 pub struct UserFactory;
 
