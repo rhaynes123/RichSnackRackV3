@@ -30,7 +30,7 @@ pub fn configure() -> ApplicationBuilder {
             });
         })
         .with_views(|views, _| {
-            views.minijinja(|environment| environment.add_filter("money", money));
+            views.minijinja(|environment| environment.add_filter("money", format_money));
         })
         .with_ticks(|ticks, _| {
             ticks
@@ -63,7 +63,7 @@ async fn expire_stale_orders() -> laravel::Result<()> {
 }
 
 /// Views receive decimals as text, so that no price passes through a float.
-fn money(amount: String) -> String {
+fn format_money(amount: String) -> String {
     amount
         .parse::<Decimal>()
         .map_or(amount, |amount| format!("${amount:.2}"))
