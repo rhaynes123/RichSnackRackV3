@@ -16,5 +16,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The home page, the sales page and GraphQL's `order` could list an order's items in a different order from the order page.
 - Adding more of a product after its price changed recorded the new price in the order's history, while the order charged the old one.
 - GraphQL saved reviews without removing the spaces around the title and comment. It now shares the website's rules.

@@ -1,14 +1,14 @@
 use async_graphql::connection::{self, Connection, Edge};
 use async_graphql::{Context, Enum, InputObject, Object, OneofObject, OutputType, SimpleObject, Union};
 use laravel::db::Builder;
-use laravel::model::Model;
+use laravel::model::{Model, Relation};
 use laravel::str::Uuid;
 
 use super::types::{Money, OrderHistoryRow, OrderNode, ProductNode, ReviewNode};
 use super::{internal, signed_in, viewer};
 use crate::features::orders::history;
 use crate::features::products::search::{self, SearchOutcome};
-use crate::models::{Customer, Order, Product, Review};
+use crate::models::{Customer, Order, OrderItem, Product, Review};
 
 const DEFAULT_PAGE: usize = 10;
 const MAX_PAGE: usize = 50;
@@ -81,7 +81,10 @@ impl Query {
     async fn order(&self, ctx: &Context<'_>, id: Uuid) -> async_graphql::Result<Option<OrderNode>> {
         let user = signed_in(ctx)?;
         let order = Order::query()
-            .with((Order::customer, Order::items))
+            .with((
+                Order::customer,
+                Order::items.query(|items| items.order_by(OrderItem::created_at)),
+            ))
             .has_where(Order::customer, Customer::user_id.eq(user.id))
             .find(id)
             .await

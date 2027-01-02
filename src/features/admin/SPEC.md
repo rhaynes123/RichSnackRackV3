@@ -16,5 +16,5 @@ These pages have no login. "Known gaps" in `README.md` explains why.
 
 ## Sales: `/admin/sales`
 
-7. The list shows 50 orders a page, newest first, with customer, status, items and total.
+7. The list shows 50 orders a page, newest first, with customer, status, items and total. Items are in the order they were added.
 8. Each order lists the reviews of its products by any user.

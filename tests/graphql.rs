@@ -2,9 +2,9 @@ mod support;
 
 use app::features::orders::commands;
 use app::graphql;
-use app::models::{Order, OrderStatus, Product, Review, SearchLog, User};
+use app::models::{Order, OrderItem, OrderStatus, Product, Review, SearchLog, User};
 use laravel::http::client;
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 use serde_json::Value;
 use support::{latest_order, lines, product};
@@ -176,6 +176,34 @@ async fn someone_elses_order_is_null(app: Application) -> laravel::Result<()> {
         json!({ "status": "SUBMITTED", "customer": { "email": owner.email } })
     );
     assert_eq!(run(&app, Some(&other), &query).await["data"]["order"], Value::Null);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_order_lists_its_items_in_the_order_they_were_added(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let order = commands::start(product("Snickers").await?.id).await?;
+    commands::add_item(order.id, product("Orange").await?.id).await?;
+    commands::submit(order.id, Some(&user)).await?;
+    let query = format!(r#"{{ order(id: "{}") {{ orderItems {{ productName }} }} }}"#, order.id);
+
+    // Unsorted rows can come back in the right order by luck, but not in both orders...
+    for (hours, first, second) in [(1, "Orange", "Snickers"), (2, "Snickers", "Orange")] {
+        let mut item = OrderItem::query()
+            .filter(OrderItem::product_name.eq(first))
+            .sole()
+            .await?;
+        update!(item {
+            created_at: laravel::now() - hours.hours()
+        })
+        .await?;
+
+        assert_eq!(
+            run(&app, Some(&user), &query).await["data"]["order"]["orderItems"],
+            json!([{ "productName": first }, { "productName": second }])
+        );
+    }
 
     Ok(())
 }

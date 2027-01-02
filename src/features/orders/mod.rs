@@ -5,6 +5,7 @@ pub mod items;
 pub mod submissions;
 pub mod summary;
 
+use laravel::pagination::Paginator;
 use laravel::prelude::*;
 use laravel::str::Uuid;
 use laravel::validation::ValidRequest;
@@ -38,6 +39,19 @@ pub async fn history(user: &User) -> laravel::Result<Vec<OrderSummary>> {
         .await?;
 
     Ok(OrderSummary::list(orders, reviews))
+}
+
+/// Everyone's orders, 50 a page and newest first, with their customers and items.
+pub async fn recent() -> laravel::Result<Paginator<Order>> {
+    Order::query()
+        .with((
+            Order::customer,
+            Order::items.query(|items| items.order_by(OrderItem::created_at)),
+        ))
+        .order_by(Order::created_at.desc())
+        .order_by(Order::id.desc())
+        .paginate(50)
+        .await
 }
 
 #[laravel::query]

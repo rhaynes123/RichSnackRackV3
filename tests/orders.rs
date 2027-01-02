@@ -297,3 +297,27 @@ async fn the_home_page_lists_orders_with_their_products(app: Application) -> lar
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_home_and_sales_pages_list_items_in_the_order_they_were_added(app: Application) -> laravel::Result<()> {
+    let order = commands::start(product("Snickers").await?.id).await?;
+    let orange = product("Orange").await?;
+    commands::add_item(order.id, orange.id).await?;
+    let mut first = OrderItem::query()
+        .filter(OrderItem::product_id.eq(orange.id))
+        .sole()
+        .await?;
+    update!(first {
+        created_at: laravel::now() - 1.hours()
+    })
+    .await?;
+
+    for page in ["/", "/admin/sales"] {
+        app.get(page)
+            .await
+            .assert_ok()
+            .assert_see_in_order(&["Orange", "Snickers"]);
+    }
+
+    Ok(())
+}
