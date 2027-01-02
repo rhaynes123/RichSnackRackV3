@@ -33,7 +33,7 @@ Build an order, submit it or cancel it, and look back at past orders.
 ## Any order
 
 12. An unknown order returns 404.
-13. Changing an order that isn't pending returns 400 and changes nothing.
+13. Changing an order that isn't pending returns 409 and changes nothing.
 14. Every change adds one event to `order_events`, numbered from 1 within the order, in the same transaction.
 15. Changes to one order run one at a time.
 

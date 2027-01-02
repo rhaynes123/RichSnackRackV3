@@ -68,6 +68,7 @@ Every change to an order goes through `src/features/orders/commands.rs`. A comma
 - An order starts with its first product, so an empty order can't exist.
 - Guest checkout refuses an order that isn't pending. V2 would submit a cancelled order again.
 - Adding to a closed or unknown order, or adding an unavailable product, is an error. V2 returned the old items, created the order, or returned an empty list.
+- Changing a closed order returns 409. V2 returned 400.
 - Logging in or registering from checkout returns you to the order.
 - A guest who opens **Write a review** is sent to the login page. V2 answered 403.
 - Review search finds text inside titles, comments and product names. V2 needed an exact match.

@@ -193,21 +193,21 @@ async fn a_closed_order_refuses_every_change(app: Application) -> laravel::Resul
     let url = format!("/orders/{}", order.id);
     app.post(format!("{url}/cancellation")).await.assert_redirect_to(&url);
 
-    app.get(format!("{url}/edit")).await.assert_bad_request();
-    app.get(format!("{url}/customer")).await.assert_bad_request();
+    app.get(format!("{url}/edit")).await.assert_status(409);
+    app.get(format!("{url}/customer")).await.assert_status(409);
     app.post(format!("{url}/items"))
         .form([("product_id", snickers.id)])
         .await
-        .assert_bad_request();
+        .assert_status(409);
     app.post(format!("{url}/submission"))
         .acting_as(&user)
         .await
-        .assert_bad_request();
-    app.post(format!("{url}/cancellation")).await.assert_bad_request();
+        .assert_status(409);
+    app.post(format!("{url}/cancellation")).await.assert_status(409);
     app.post(format!("{url}/customer"))
         .form([("name", "Ada"), ("email", "ada@example.com"), ("phone_number", "555")])
         .await
-        .assert_bad_request();
+        .assert_status(409);
 
     let order = Order::find_or_fail(order.id).await?;
     assert_eq!(order.status, OrderStatus::Cancelled);

@@ -44,4 +44,7 @@ pub fn web(route: &mut Router) {
     route
         .post("/graphql", graphql::handler::store)
         .without_middleware::<PreventRequestForgery>();
+
+    // Unknown URLs then run the web middleware, so the error page knows who is logged in...
+    route.fallback(async || laravel::abort(404));
 }

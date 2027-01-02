@@ -1,0 +1,7 @@
+{% extends "errors.layout" %}
+{% block title %}We couldn't find that{% endblock %}
+{% block heading %}We couldn't find that{% endblock %}
+{% block advice %}
+<p>The link may be wrong, or the page, order or product may no longer be available.</p>
+<p><a href="{{ route("products::index") }}">Browse products</a> or go <a href="/">back to the home page</a></p>
+{% endblock %}

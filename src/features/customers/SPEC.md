@@ -7,4 +7,4 @@
 3. A name, a valid email and a phone number are required, with at most 800 characters each.
 4. An invalid form shows its errors and leaves the order pending.
 5. A valid form saves the details and submits the order. The customer stays a guest.
-6. An unknown order returns 404. An order that isn't pending returns 400.
+6. An unknown order returns 404. An order that isn't pending returns 409.

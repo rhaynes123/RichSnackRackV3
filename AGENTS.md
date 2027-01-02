@@ -45,6 +45,7 @@ Run format, lint and tests after every change.
 ## Traps
 
 - `{% for x in list if thing %}` still evaluates `list` when `thing` is false. Write `(list if thing else [])`.
+- Error pages in `resources/views/errors` must not use `session()`. An error can happen before the session starts.
 - Each test request starts without cookies. Chain `.with_cookies_from(&response)` to keep a session.
 - Ollama's vectors must have 768 numbers. Another model needs a migration, a new `DIMENSIONS` value and a new backfill.
 

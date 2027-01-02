@@ -1,0 +1,7 @@
+{% extends "errors.layout" %}
+{% block title %}Log in to continue{% endblock %}
+{% block heading %}Log in to continue{% endblock %}
+{% block advice %}
+<p>We need to know who you are before you can do this.</p>
+<p><a href="{{ route("sessions::create") }}">Log in</a> or <a href="{{ route("registrations::create") }}">register</a></p>
+{% endblock %}

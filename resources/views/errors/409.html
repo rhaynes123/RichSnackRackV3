@@ -1,0 +1,7 @@
+{% extends "errors.layout" %}
+{% block title %}This order is closed{% endblock %}
+{% block heading %}This order is closed{% endblock %}
+{% block advice %}
+<p>It was already submitted or cancelled, so it can't be changed.</p>
+<p><a href="{{ route("orders::create") }}">Start a new order</a> or <a href="{{ route("orders::index") }}">see your past orders</a></p>
+{% endblock %}

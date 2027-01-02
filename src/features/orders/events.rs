@@ -42,7 +42,7 @@ pub enum OrderError {
     #[status(404)]
     ProductUnavailable,
     #[error("Only pending orders can be modified.")]
-    #[status(400)]
+    #[status(409)]
     NotPending,
 }
 
